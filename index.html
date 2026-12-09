@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AeroGestión - Sistema de Operaciones</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --tx: #0f172a;
+      --mut: #64748b;
+      --bd: #e2e8f0;
+      --az: #2563eb;
+      --az-h: #1d4ed8;
+      --soft: #eff6ff;
+      --ok: #dcfce7;
+      --okt: #166534;
+      --warn: #fef3c7;
+      --warnt: #92400e;
+      --er: #fee2e2;
+      --ert: #991b1b;
+      --nav-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --card: #131c31;
+        --tx: #f1f5f9;
+        --mut: #94a3b8;
+        --bd: #1e293b;
+        --az: #3b82f6;
+        --az-h: #60a5fa;
+        --soft: #1e293b;
+        --ok: #064e3b;
+        --okt: #6ee7b7;
+        --warn: #78350f;
+        --warnt: #fcd34d;
+        --er: #7f1d1d;
+        --ert: #fca5a5;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #131c31;
+      --tx: #f1f5f9;
+      --mut: #94a3b8;
+      --bd: #1e293b;
+      --az: #3b82f6;
+      --az-h: #60a5fa;
+      --soft: #1e293b;
+      --ok: #064e3b;
+      --okt: #6ee7b7;
+      --warn: #78350f;
+      --warnt: #fcd34d;
+      --er: #7f1d1d;
+      --ert: #fca5a5;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--tx);
+      display: flex;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Sidebar */
+    nav {
+      width: 240px;
+      background: var(--nav-bg);
+      color: #fff;
+      padding: 20px 12px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .brand { padding: 0 10px 18px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 14px; }
+    .brand h1 { font-size: 18px; margin: 0 0 2px; letter-spacing: -.3px; display: flex; align-items: center; gap: 8px; }
+    .brand small { display: block; opacity: .65; font-size: 11px; }
+    .nav-links { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all .15s ease;
+    }
+    nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+    nav a.on { background: var(--az); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,.4); }
+    .nav-footer { padding-top: 14px; border-top: 1px solid rgba(255,255,255,.1); margin-top: 14px; }
+    .theme-btn {
+      width: 100%;
+      background: rgba(255,255,255,.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      text-align: left;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,.15); }
+
+    /* Main Content */
+    main { flex: 1; padding: 28px 32px; min-width: 0; overflow-y: auto; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+    h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+
+    /* Cards & KPIs */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+      overflow-x: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .kpi:hover { transform: translateY(-2px); border-color: var(--az); }
+    .kpi span { font-size: 13px; color: var(--mut); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+    .kpi b { font-size: 26px; color: var(--tx); display: block; margin-top: 6px; letter-spacing: -.5px; }
+    .kpi.money b { color: var(--okt); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--bd); white-space: nowrap; }
+    th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--mut); background: var(--bg); }
+    th:first-child { border-top-left-radius: 8px; }
+    th:last-child { border-top-right-radius: 8px; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--soft); }
+
+    /* Controls & Forms */
+    button, .btn {
+      background: var(--az);
+      color: #fff;
+      border: 0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background .15s ease;
+    }
+    button:hover { background: var(--az-h); }
+    .s { background: var(--soft); color: var(--az); border: 1px solid var(--bd); }
+    .s:hover { background: var(--bd); }
+    .r { background: var(--er); color: var(--ert); }
+    .r:hover { opacity: .85; }
+    .sm { padding: 5px 10px; font-size: 12px; }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      font: inherit;
+      background: var(--card);
+      color: var(--tx);
+      outline: none;
+      transition: border-color .15s ease;
+    }
+    input:focus, select:focus { border-color: var(--az); }
+    label { font-size: 12px; font-weight: 600; color: var(--mut); display: block; margin-bottom: 5px; }
+    .f { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .bar { display: flex; gap: 10px; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+    .filters { display: flex; gap: 10px; flex: 1; min-width: 240px; max-width: 500px; }
+
+    /* Badges & Progress */
+    .tag {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+      background: var(--soft);
+      color: var(--az);
+    }
+    .tag.ok { background: var(--ok); color: var(--okt); }
+    .tag.warn { background: var(--warn); color: var(--warnt); }
+    .tag.er { background: var(--er); color: var(--ert); }
+
+    .pb { background: var(--bd); border-radius: 99px; height: 7px; width: 75px; display: inline-block; vertical-align: middle; overflow: hidden; margin-right: 6px; }
+    .pb i { display: block; height: 100%; background: var(--az); border-radius: 99px; }
+
+    .msg { padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+    .ok-msg { background: var(--ok); color: var(--okt); border: 1px solid var(--okt); }
+    .error-msg { background: var(--er); color: var(--ert); border: 1px solid var(--ert); }
+    .note { font-size: 12px; color: var(--mut); margin-top: 8px; }
+    .note a { color: var(--az); text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; height: auto; }
+      nav { width: 100%; padding: 14px; }
+      .nav-links { flex-direction: row; flex-wrap: wrap; }
+      nav a { padding: 7px 10px; font-size: 13px; }
+      main { padding: 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main id="main"></main>
+
+  <script>
+    const IATA = (r) => `${r.codigo_iata} – ${r.ciudad}`;
+
+    const T = {
+      vuelos: {
+        t: "Vuelos", i: "✈️",
+        c: [
+          ["codigo", "Código", "text"],
+          ["origen_id", "Origen", "fk", "aeropuertos"],
+          ["destino_id", "Destino", "fk", "aeropuertos"],
+          ["avion_id", "Avión", "fk", "aviones"],
+          ["piloto_id", "Piloto", "fk", "empleados"],
+          ["salida", "Salida", "datetime-local"],
+          ["llegada", "Llegada", "datetime-local"],
+          ["estado", "Estado", "select", ["Programado", "Abordando", "En vuelo", "Aterrizado", "Cancelado"]]
+        ]
+      },
+      reservas: {
+        t: "Reservas", i: "🎫",
+        c: [
+          ["vuelo_id", "Vuelo", "fk", "vuelos"],
+          ["pasajero_id", "Pasajero", "fk", "pasajeros"],
+          ["asiento", "Asiento", "text"],
+          ["precio", "Precio (US$)", "number"],
+          ["estado", "Estado", "select", ["Confirmada", "Abordó", "Cancelada"]]
+        ]
+      },
+      pasajeros: {
+        t: "Pasajeros", i: "🧳",
+        c: [
+          ["nombre", "Nombre completo", "text"],
+          ["documento", "Pasaporte / ID", "text"],
+          ["email", "Correo electrónico", "email"],
+          ["nacionalidad", "Nacionalidad", "text"]
+        ]
+      },
+      aviones: {
+        t: "Flota (Aviones)", i: "🛩️",
+        c: [
+          ["matricula", "Matrícula", "text"],
+          ["modelo", "Modelo", "text"],
+          ["capacidad", "Capacidad (Asientos)", "number"],
+          ["estado", "Estado", "select", ["Operativo", "Mantenimiento", "Retirado"]]
+        ]
+      },
+      empleados: {
+        t: "Tripulación", i: "👨‍✈️",
+        c: [
+          ["nombre", "Nombre", "text"],
+          ["cargo", "Cargo", "select", ["Piloto", "Copiloto", "Sobrecargo", "Mecánico", "Administrativo"]],
+          ["licencia", "N° Licencia", "text"],
+          ["fecha_contratacion", "Contratación", "date"]
+        ]
+      },
+      aeropuertos: {
+        t: "Aeropuertos", i: "🏢",
+        c: [
+          ["codigo_iata", "Código IATA", "text"],
+          ["nombre", "Nombre Oficial", "text"],
+          ["ciudad", "Ciudad", "text"],
+          ["pais", "País", "text"]
+        ]
+      }
+    };
+
+    const UNI = {
+      vuelos: ["codigo"],
+      aviones: ["matricula"],
+      aeropuertos: ["codigo_iata"],
+      pasajeros: ["documento"]
+    };
+
+    const DEP = {
+      aeropuertos: [["vuelos", "origen_id"], ["vuelos", "destino_id"]],
+      aviones: [["vuelos", "avion_id"]],
+      empleados: [["vuelos", "piloto_id"]],
+      pasajeros: [["reservas", "pasajero_id"]],
+      vuelos: [["reservas", "vuelo_id"]]
+    };
+
+    const seed = () => ({
+      aeropuertos: [
+        [1, "SDQ", "Aeropuerto Internacional Las Américas", "Santo Domingo", "República Dominicana"],
+        [2, "PUJ", "Aeropuerto Internacional de Punta Cana", "Punta Cana", "República Dominicana"],
+        [3, "MIA", "Miami International Airport", "Miami", "Estados Unidos"],
+        [4, "JFK", "John F. Kennedy International", "Nueva York", "Estados Unidos"],
+        [5, "PTY", "Aeropuerto Internacional de Tocumen", "Ciudad de Panamá", "Panamá"],
+        [6, "MAD", "Adolfo Suárez Madrid-Barajas", "Madrid", "España"]
+      ].map(a => ({ id: a[0], codigo_iata: a[1], nombre: a[2], ciudad: a[3], pais: a[4] })),
+      aviones: [
+        [1, "HI-1001", "Airbus A320", 180, "Operativo"],
+        [2, "HI-1002", "Boeing 737-800", 189, "Operativo"],
+        [3, "HI-1003", "Airbus A330-300", 277, "Mantenimiento"]
+      ].map(a => ({ id: a[0], matricula: a[1], modelo: a[2], capacidad: a[3], estado: a[4] })),
+      empleados: [
+        [1, "Carlos Méndez", "Piloto", "ATPL-2231", "2015-03-10"],
+        [2, "Laura Peña", "Piloto", "ATPL-3340", "2018-07-22"],
+        [3, "Andrés Rosario", "Copiloto", "CPL-5512", "2021-01-15"],
+        [4, "María Féliz", "Sobrecargo", "N/A", "2019-05-02"]
+      ].map(a => ({ id: a[0], nombre: a[1], cargo: a[2], licencia: a[3], fecha_contratacion: a[4] })),
+      pasajeros: [
+        [1, "Juan Pérez", "001-1234567-8", "juan@correo.com", "Dominicana"],
+        [2, "Ana García", "002-7654321-0", "ana@correo.com", "Dominicana"],
+        [3, "John Smith", "US-998877", "john@mail.com", "Estadounidense"],
+        [4, "Lucía Fernández", "ES-445566", "lucia@mail.es", "Española"]
+      ].map(a => ({ id: a[0], nombre: a[1], documento: a[2], email: a[3], nacionalidad: a[4] })),
+      vuelos: [
+        [1, "AG101", 1, 3, 1, 1, "2026-12-09T08:00", "2026-12-09T10:30", "Programado"],
+        [2, "AG202", 2, 4, 2, 2, "2026-12-10T14:15", "2026-12-10T18:00", "Abordando"],
+        [3, "AG303", 1, 6, 2, 1, "2026-12-12T21:00", "2026-12-13T09:30", "Programado"],
+        [4, "AG404", 5, 1, 1, 2, "2026-12-08T06:00", "2026-12-08T08:40", "Aterrizado"]
+      ].map(a => ({ id: a[0], codigo: a[1], origen_id: a[2], destino_id: a[3], avion_id: a[4], piloto_id: a[5], salida: a[6], llegada: a[7], estado: a[8] })),
+      reservas: [
+        [1, 1, 1, "12A", 220, "Confirmada"],
+        [2, 1, 2, "12B", 220, "Confirmada"],
+        [3, 2, 3, "3C", 410.5, "Confirmada"],
+        [4, 3, 4, "20F", 650, "Confirmada"],
+        [5, 4, 1, "8D", 180, "Abordó"]
+      ].map(a => ({ id: a[0], vuelo_id: a[1], pasajero_id: a[2], asiento: a[3], precio: a[4], estado: a[5] }))
+    });
+
+    let D;
+    try { D = JSON.parse(localStorage.getItem("aerogestion") || "null"); } catch (e) { D = null; }
+    if (!D) D = seed();
+
+    const save = () => { try { localStorage.setItem("aerogestion", JSON.stringify(D)); } catch (e) {} };
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    const lab = (t, id) => {
+      const r = D[t].find(x => x.id == id);
+      if (!r) return "—";
+      if (t === "aeropuertos") return IATA(r);
+      if (t === "aviones") return `${r.matricula} (${r.modelo})`;
+      if (t === "vuelos") {
+        const o = D.aeropuertos.find(a => a.id == r.origen_id);
+        const d = D.aeropuertos.find(a => a.id == r.destino_id);
+        return `${r.codigo} (${o ? o.codigo_iata : '?'} → ${d ? d.codigo_iata : '?'})`;
+      }
+      return r.nombre;
+    };
+
+    const badge = (est) => {
+      const map = {
+        "Operativo": "ok", "Aterrizado": "ok", "Confirmada": "ok", "Abordó": "ok",
+        "Mantenimiento": "warn", "Abordando": "warn", "En vuelo": "warn",
+        "Cancelado": "er", "Cancelada": "er", "Retirado": "er"
+      };
+      return `<span class="tag ${map[est] || ''}">${esc(est)}</span>`;
+    };
+
+    let msg = null, edit = null, q = "", filterStatus = "";
+    const view = () => (location.hash || "#panel").slice(1);
+    const flash = (m, c) => { msg = { m, c }; };
+
+    // Theme toggle
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute("data-theme") === "dark" || (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const next = isDark ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("ag_theme", next);
+      nav();
+    }
+    const savedTheme = localStorage.getItem("ag_theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+    function navTo(target) {
+      edit = null;
+      q = "";
+      filterStatus = "";
+      if (view() === target) go();
+      else location.hash = target;
+    }
+
+    function nav() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.getElementById("nav").innerHTML = `
+        <div class="brand">
+          <h1>✈️ AeroGestión</h1>
+          <small>Control de Operaciones Aéreas</small>
+        </div>
+        <div class="nav-links">
+          <a onclick="navTo('panel')" class="${view() === 'panel' ? 'on' : ''}">📊 Panel General</a>
+          ${Object.keys(T).map(k => `<a onclick="navTo('${k}')" class="${view() === k ? 'on' : ''}">${T[k].i} ${T[k].t}</a>`).join("")}
+        </div>
+        <div class="nav-footer">
+          <button class="theme-btn" onclick="toggleTheme()">${isDark ? '☀️ Modo Claro' : '🌙 Modo Oscuro'}</button>
+        </div>
+      `;
+    }
+
+    function banner() {
+      if (!msg) return "";
+      const cls = msg.c === "ok" ? "ok-msg" : "error-msg";
+      const h = `<div class="msg ${cls}"><span>${esc(msg.m)}</span><button class="sm s" onclick="this.parentElement.remove()">✕</button></div>`;
+      msg = null;
+      return h;
+    }
+
+    function panel() {
+      const ing = D.reservas.filter(r => r.estado !== "Cancelada").reduce((s, r) => s + Number(r.precio), 0);
+      const rows = [...D.vuelos].sort((a, b) => b.salida.localeCompare(a.salida)).slice(0, 8).map(v => {
+        const av = D.aviones.find(a => a.id == v.avion_id);
+        const oc = D.reservas.filter(r => r.vuelo_id == v.id && r.estado !== "Cancelada").length;
+        const cap = av ? av.capacidad : 1;
+        const pct = Math.min(100, Math.round(100 * oc / cap));
+        const o = D.aeropuertos.find(a => a.id == v.origen_id);
+        const d = D.aeropuertos.find(a => a.id == v.destino_id);
+        return `
+          <tr>
+            <td><b>${esc(v.codigo)}</b></td>
+            <td>${esc((o || {}).codigo_iata)} → ${esc((d || {}).codigo_iata)}</td>
+            <td>${esc(v.salida.replace("T", " "))}</td>
+            <td>${badge(v.estado)}</td>
+            <td><span class="pb"><i style="width:${pct}%"></i></span> ${oc}/${cap} (${pct}%)</td>
+          </tr>`;
+      }).join("");
+
+      return `
+        ${banner()}
+        <div class="header-row"><h2>Panel General</h2></div>
+        <div class="grid">
+          ${Object.keys(T).map(k => `<div class="kpi" onclick="navTo('${k}')"><span>${T[k].i} ${T[k].t}</span><b>${D[k].length}</b></div>`).join("")}
+          <div class="kpi money" onclick="navTo('reservas')"><span>💰 Ingresos Activos</span><b>$${ing.toLocaleString('en-US', { minimumFractionDigits: 2 })}</b></div>
+        </div>
+        <div class="card">
+          <h3>Vuelos recientes y ocupación</h3>
+          <table>
+            <thead><tr><th>Vuelo</th><th>Ruta</th><th>Salida</th><th>Estado</th><th>Ocupación</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="5">No hay vuelos registrados.</td></tr>'}</tbody>
+          </table>
+        </div>
+        <p class="note">Almacenamiento local activo en el navegador. <a href="#" onclick="reset();return false">Restablecer datos de fábrica</a></p>
+      `;
+    }
+
+    function cell(c, r) {
+      const v = r[c[0]];
+      if (c[2] === "fk") return esc(lab(c[3], v));
+      if (c[2] === "datetime-local") return esc((v || "").replace("T", " "));
+      if (c[0] === "precio") return `$${Number(v).toFixed(2)}`;
+      if (c[0] === "estado") return badge(v);
+      if (c[0] === "codigo" || c[0] === "matricula" || c[0] === "codigo_iata") return `<b>${esc(v)}</b>`;
+      return esc(v || "—");
+    }
+
+    function lista(t) {
+      const m = T[t], low = q.toLowerCase();
+      const statusCol = m.c.find(c => c[0] === "estado");
+
+      const filas = [...D[t]].reverse().filter(r => {
+        if (filterStatus && r.estado !== filterStatus) return false;
+        if (!low) return true;
+        return m.c.map(c => c[2] === "fk" ? lab(c[3], r[c[0]]) : r[c[0]]).join(" ").toLowerCase().includes(low);
+      });
+
+      const statusFilterHtml = statusCol ? `
+        <select onchange="filterStatus=this.value;go()" style="max-width: 170px;">
+          <option value="">Todos los estados</option>
+          ${statusCol[3].map(st => `<option value="${st}" ${filterStatus === st ? 'selected' : ''}>${st}</option>`).join("")}
+        </select>
+      ` : "";
+
+      return `
+        ${banner()}
+        <div class="header-row">
+          <h2>${m.i} ${m.t} <span class="tag">${filas.length}</span></h2>
+          <div style="display:flex;gap:8px;">
+            <button class="s" onclick="exportCSV('${t}')">📥 Exportar CSV</button>
+            <button onclick="nuevo()">+ Nuevo Registro</button>
+          </div>
+        </div>
+        <div class="bar">
+          <div class="filters">
+            <input id="q" placeholder="Buscar en ${m.t.toLowerCase()}…" value="${esc(q)}" oninput="q=this.value;go(true)">
+            ${statusFilterHtml}
+          </div>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>ID</th>${m.c.map(c => `<th>${c[1]}</th>`).join("")}<th style="text-align:right">Acciones</th></tr></thead>
+            <tbody>
+              ${filas.map(r => `
+                <tr>
+                  <td style="color:var(--mut)">#${r.id}</td>
+                  ${m.c.map(c => `<td>${cell(c, r)}</td>`).join("")}
+                  <td style="text-align:right">
+                    <button class="s sm" onclick="ed(${r.id})">Editar</button>
+                    <button class="r sm" onclick="del(${r.id})">Eliminar</button>
+                  </td>
+                </tr>`).join("") || `<tr><td colspan="${m.c.length + 2}" style="text-align:center;padding:24px;color:var(--mut)">No se encontraron registros.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function form(t) {
+      const m = T[t], r = edit.row || {};
+      const f = m.c.map(c => {
+        const v = r[c[0]] == null ? "" : r[c[0]];
+        let h;
+        if (c[2] === "fk") {
+          let opts = D[c[3]];
+          // Filtrar solo pilotos si el campo es piloto_id
+          if (c[0] === "piloto_id") opts = opts.filter(e => e.cargo === "Piloto" || e.id == v);
+          h = `<select id="f_${c[0]}"><option value="">— Seleccione —</option>${opts.map(o => `<option value="${o.id}" ${o.id == v ? "selected" : ""}>${esc(lab(c[3], o.id))}</option>`).join("")}</select>`;
+        } else if (c[2] === "select") {
+          h = `<select id="f_${c[0]}">${c[3].map(o => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("")}</select>`;
+        } else {
+          const extra = c[0] === "precio" ? 'step="0.01" min="0"' : (c[0] === "codigo_iata" ? 'maxlength="3" style="text-transform:uppercase"' : '');
+          h = `<input id="f_${c[0]}" type="${c[2]}" ${extra} value="${esc(v)}">`;
+        }
+        return `<div><label>${c[1]}</label>${h}</div>`;
+      }).join("");
+
+      return `
+        ${banner()}
+        <div class="header-row"><h2>${edit.id ? "Editar" : "Nuevo"} – ${m.t}</h2></div>
+        <div class="card">
+          <div class="f">${f}</div>
+          <div style="margin-top:20px;display:flex;gap:10px;">
+            <button onclick="guardar()">💾 Guardar Cambios</button>
+            <button class="s" onclick="edit=null;go()">Cancelar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function go(keep) {
+      nav();
+      const t = view(), el = document.getElementById("main");
+      el.innerHTML = (t === "panel" || !T[t]) ? panel() : (edit ? form(t) : lista(t));
+      if (keep) {
+        const i = document.getElementById("q");
+        if (i) { i.focus(); i.setSelectionRange(q.length, q.length); }
+      }
+    }
+
+    function nuevo() { edit = { id: null, row: {} }; go(); }
+    function ed(id) { edit = { id, row: { ...D[view()].find(r => r.id == id) } }; go(); }
+
+    function del(id) {
+      const t = view();
+      if ((DEP[t] || []).some(([dt, col]) => D[dt].some(r => r[col] == id) && t !== "vuelos")) {
+        flash("No se puede eliminar: existen registros vinculados en otras tablas.", "error");
+        return go();
+      }
+      if (!confirm("¿Seguro que deseas eliminar este registro?")) return;
+      if (t === "vuelos") D.reservas = D.reservas.filter(r => r.vuelo_id != id);
+      D[t] = D[t].filter(r => r.id != id);
+      save();
+      flash("Registro eliminado correctamente.", "ok");
+      go();
+    }
+
+    function guardar() {
+      const t = view(), m = T[t], row = {};
+      for (const c of m.c) {
+        let v = document.getElementById("f_" + c[0]).value.trim();
+        if (c[0] === "codigo_iata" || c[0] === "codigo" || c[0] === "matricula" || c[0] === "asiento") v = v.toUpperCase();
+        const opt = ["email", "licencia", "nacionalidad"].includes(c[0]);
+        if (!v && !opt) {
+          flash(`El campo "${c[1]}" es obligatorio.`, "error");
+          edit.row = Object.assign({}, edit.row, row);
+          return go();
+        }
+        row[c[0]] = (c[2] === "fk" || c[2] === "number") && v !== "" ? Number(v) : v;
+      }
+
+      const err = (() => {
+        for (const u of UNI[t] || []) {
+          if (D[t].some(r => r.id != edit.id && String(r[u]).toLowerCase() === String(row[u]).toLowerCase())) {
+            return `Ya existe un registro con ese valor en ${u}.`;
+          }
+        }
+        if (t === "vuelos") {
+          if (row.origen_id === row.destino_id) return "El aeropuerto de origen y destino deben ser distintos.";
+          if (row.llegada <= row.salida) return "La fecha/hora de llegada debe ser posterior a la salida.";
+          const avion = D.aviones.find(a => a.id === row.avion_id);
+          if (avion && avion.estado !== "Operativo") return `El avión ${avion.matricula} está en estado "${avion.estado}".`;
+        }
+        if (t === "reservas") {
+          if (D.reservas.some(r => r.id != edit.id && r.vuelo_id === row.vuelo_id && r.asiento.toLowerCase() === row.asiento.toLowerCase() && r.estado !== "Cancelada")) {
+            return "Ese asiento ya está ocupado en este vuelo.";
+          }
+          if (row.precio < 0) return "El precio no puede ser negativo.";
+          const vuelo = D.vuelos.find(v => v.id === row.vuelo_id);
+          const avion = vuelo ? D.aviones.find(a => a.id === vuelo.avion_id) : null;
+          const ocupados = D.reservas.filter(r => r.id != edit.id && r.vuelo_id === row.vuelo_id && r.estado !== "Cancelada").length;
+          if (avion && ocupados >= avion.capacidad && row.estado !== "Cancelada") return "El vuelo ha alcanzado su capacidad máxima.";
+        }
+        if (t === "aviones" && row.capacidad <= 0) return "La capacidad debe ser mayor a 0.";
+        if (t === "aeropuertos" && row.codigo_iata.length !== 3) return "El código IATA debe tener exactamente 3 letras.";
+      })();
+
+      if (err) {
+        flash(err, "error");
+        edit.row = Object.assign({}, edit.row, row);
+        return go();
+      }
+
+      if (edit.id) Object.assign(D[t].find(r => r.id == edit.id), row);
+      else {
+        row.id = Math.max(0, ...D[t].map(r => r.id)) + 1;
+        D[t].push(row);
+      }
+      save();
+      edit = null;
+      flash("Cambios guardados exitosamente.", "ok");
+      go();
+    }
+
+    function exportCSV(t) {
+      const m = T[t];
+      const headers = ["ID", ...m.c.map(c => c[1])];
+      const rows = D[t].map(r => [
+        r.id,
+        ...m.c.map(c => {
+          const val = c[2] === "fk" ? lab(c[3], r[c[0]]) : r[c[0]];
+          return `"${String(val || "").replace(/"/g, '""')}"`;
+        })
+      ]);
+      const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `aerogestion_${t}.csv`;
+      a.click();
+    }
+
+    function reset() {
+      if (!confirm("¿Restablecer todos los datos a los valores iniciales?")) return;
+      D = seed();
+      save();
+      flash("Base de datos local restablecida.", "ok");
+      go();
+    }
+
+    window.addEventListener("hashchange", () => { edit = null; q = ""; filterStatus = ""; go(); });
+    go();
+  </script>
+</body>
+</html>
